@@ -1,6 +1,6 @@
 /* Eduardo Esteves — personal site
-   Two behaviours: a sticky masthead with an active-section marker,
-   and the cohort field in the hero. No dependencies. */
+   Sticky masthead with an active-section marker, and the cohort funnel.
+   No dependencies. */
 
 /* ---- sticky masthead + active section ---- */
 (function () {
@@ -21,7 +21,6 @@
       if (n === i) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
-    // keep the active item visible in the scrollable nav on narrow screens
     if (i > -1 && nav.scrollWidth > nav.clientWidth) {
       var want = links[i].offsetLeft - 16;
       if (Math.abs(nav.scrollLeft - want) > 24) {
@@ -40,78 +39,162 @@
       ids.forEach(function (id, n) {
         if ((seen[id] || 0) > top) { top = seen[id]; best = n; }
       });
-      if (window.scrollY < 120) best = -1;
+      if (window.scrollY < 140) best = -1;
       mark(best);
     }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .25, .5, 1] });
     secs.forEach(function (el) { if (el) io.observe(el); });
   }
 })();
 
-/* ---- the cohort field ----
-   A lattice of marks; a fixed subset lights left to right on load.
-   It is a diagram of selecting a cohort against criteria, never a plot
-   of real data. Reads the CSS custom properties, so dark mode is free. */
+/* ---- the cohort funnel ----
+   This is a feasibility assessment, which is the job. The field starts as a
+   whole cohort; each criterion removes the participants who don't meet it,
+   and the readout counts what is actually still drawn on screen.
+
+   The marks are schematic — a diagram of a method, not a plot of UK Biobank
+   data — and the readout is a percentage of the marks on the canvas, so it
+   states nothing about any real dataset. */
 (function () {
   var c = document.getElementById('cohort');
-  if (!c || !c.getContext) return;
+  var stepsEl = document.getElementById('steps');
+  var readEl = document.getElementById('readout');
+  if (!c || !c.getContext || !stepsEl || !readEl) return;
 
   var ctx = c.getContext('2d');
-  var DOT = 3, GAP = 7, H = 110;
-  var marks = [], cols = 0, rows = 0, start = null;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DUR = reduce ? 0 : 1500;
+
+  // Each criterion keeps a fraction of the previous cohort.
+  var STEPS = [
+    { label: 'Whole cohort',          keep: 1.000 },
+    { label: 'Linked omics',          keep: 0.380 },
+    { label: 'Phenotype of interest', keep: 0.115 },
+    { label: 'Complete covariates',   keep: 0.052 }
+  ];
+
+  var GAP = 9, W = 0, H = 0, marks = [], step = 0;
+  var raf = null, autoTimer = null, autoPlaying = false;
 
   function css(n) {
     return getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   }
 
   function build() {
-    var w = c.clientWidth;
+    W = c.clientWidth;
+    H = c.clientHeight;
     var dpr = window.devicePixelRatio || 1;
-    c.width = w * dpr;
+    c.width = W * dpr;
     c.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.floor(w / GAP);
-    rows = Math.floor(H / GAP);
+
+    var cols = Math.floor(W / GAP);
+    var rows = Math.floor(H / GAP);
     marks = [];
     for (var y = 0; y < rows; y++) {
       for (var x = 0; x < cols; x++) {
-        // deterministic pseudo-random: the subset meeting the criteria
+        // deterministic, so the same participants drop out every time
         var n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
         var r = n - Math.floor(n);
-        marks.push({ x: x * GAP + 2, y: y * GAP + 2, on: r > 0.86, t: x / cols });
+        marks.push({ px: x * GAP + 2, py: y * GAP + 2, r: r, s: 3, a: 1 });
       }
     }
   }
 
-  function draw(ts) {
-    if (start === null) start = ts || 0;
-    var p = DUR ? Math.min(1, ((ts || 0) - start) / DUR) : 1;
-    var dim = css('--signal-dim') || '#B9C0CE';
-    var sig = css('--signal') || '#3B2FD9';
-    ctx.clearRect(0, 0, c.clientWidth, H);
+  function targetFor(m) { return m.r < STEPS[step].keep ? 1 : 0; }
+
+  function paint() {
+    var dim = css('--signal-dim') || '#C9CBD2';
+    var sig = css('--signal') || '#D5004E';
+    var moving = false;
+
+    ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < marks.length; i++) {
       var m = marks[i];
-      var lit = m.on && p >= m.t;
-      ctx.fillStyle = lit ? sig : dim;
-      ctx.globalAlpha = lit ? 1 : 0.55;
-      ctx.fillRect(m.x, m.y, DOT, DOT);
+      var t = targetFor(m);
+      if (reduce) m.a = t;
+      else if (m.a !== t) {
+        m.a += (t - m.a) * 0.14;
+        if (Math.abs(t - m.a) < 0.01) m.a = t;
+        else moving = true;
+      }
+      // a dropped participant stays visible, just greyed — the cohort is
+      // still there, it simply no longer qualifies
+      if (m.a > 0.02) {
+        ctx.fillStyle = sig;
+        ctx.globalAlpha = m.a;
+        ctx.fillRect(m.px, m.py, m.s, m.s);
+      }
+      if (m.a < 0.98) {
+        ctx.fillStyle = dim;
+        ctx.globalAlpha = (1 - m.a) * 0.5;
+        ctx.fillRect(m.px, m.py, m.s, m.s);
+      }
     }
     ctx.globalAlpha = 1;
-    if (p < 1) requestAnimationFrame(draw);
+
+    raf = moving ? requestAnimationFrame(paint) : null;
+  }
+
+  function nudge() { if (raf === null) raf = requestAnimationFrame(paint); }
+
+  function readout() {
+    var lit = 0;
+    for (var i = 0; i < marks.length; i++) if (marks[i].r < STEPS[step].keep) lit++;
+    var pct = marks.length ? (lit / marks.length) * 100 : 0;
+    var shown = pct >= 10 ? pct.toFixed(0) : pct.toFixed(1);
+    readEl.innerHTML = '<b>' + shown + '%</b> of the cohort still qualifies';
+  }
+
+  function setStep(i, fromUser) {
+    step = Math.max(0, Math.min(STEPS.length - 1, i));
+    Array.prototype.forEach.call(stepsEl.children, function (b, n) {
+      b.setAttribute('aria-pressed', n === step ? 'true' : 'false');
+    });
+    readout();
+    nudge();
+    if (fromUser) stopAuto();
+  }
+
+  STEPS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () { setStep(i, true); });
+    b.addEventListener('mouseenter', function () { if (!autoPlaying) setStep(i, false); });
+    stepsEl.appendChild(b);
+  });
+
+  function stopAuto() {
+    autoPlaying = false;
+    clearTimeout(autoTimer);
+  }
+
+  function playAuto() {
+    autoPlaying = true;
+    var i = 0;
+    (function next() {
+      setStep(i, false);
+      i++;
+      if (i < STEPS.length) autoTimer = setTimeout(next, 1100);
+      else autoPlaying = false;
+    })();
   }
 
   build();
-  requestAnimationFrame(draw);
+  if (reduce) setStep(STEPS.length - 1, false);
+  else playAuto();
 
   var rt;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { build(); start = 0; draw(DUR); }, 160);
+    rt = setTimeout(function () {
+      build();
+      marks.forEach(function (m) { m.a = targetFor(m); });
+      readout();
+      nudge();
+    }, 160);
   });
 
   var dm = window.matchMedia('(prefers-color-scheme: dark)');
-  if (dm.addEventListener) {
-    dm.addEventListener('change', function () { build(); draw(DUR); });
-  }
+  if (dm.addEventListener) dm.addEventListener('change', nudge);
 })();

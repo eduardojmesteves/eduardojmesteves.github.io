@@ -35,32 +35,35 @@
 </div>
 
 <!-- HERO -->
-<section class="band" id="top">
+<section class="band hero" id="top">
   <div class="wrap">
-    <div class="field">
-      <canvas id="cohort" aria-hidden="true"></canvas>
-    </div>
-
     <p class="pill"><i></i>Currently — UK Biobank programme, Merck KGaA</p>
 
-    <div class="hgrid">
-      <h1>Building the analyses behind population-scale health research.</h1>
+    <h1>Building the analyses behind population-scale health research.</h1>
+
+    <figure class="print">
+      <canvas id="cohort" aria-hidden="true"></canvas>
+      <figcaption>
+        <span class="steps" id="steps" role="group" aria-label="Cohort criteria"></span>
+        <span class="readout" id="readout"></span>
+      </figcaption>
+    </figure>
+
+    <div class="hmeta">
+      <div class="links">
+        <a href="https://www.linkedin.com/in/eduardojmesteves/">LinkedIn</a>
+        <a href="https://orcid.org/0000-0001-5458-4978">ORCID</a>
+        <a href="https://github.com/eduardojmesteves">GitHub</a>
+        <a href="https://docs.google.com/document/d/1WH_dGF10Fe43oAFE5WAyOrPFKEs3XoIiAyt_-5vST-E/edit?usp=sharing">CV</a>
+      </div>
       <div>
         <p class="lede">Real-World Data analyst with a PhD in Biomedicine, eleven years in health
         and multi-omics research. I work in R on proteomic, genomic, phenotypic, laboratory and
         linked health data.</p>
-
         <ul class="facts">
           <li>UK Biobank</li><li>R</li><li>Biostatistics</li><li>Genomics</li>
           <li>Proteomics</li><li>Real-world evidence</li>
         </ul>
-
-        <div class="links">
-          <a href="https://www.linkedin.com/in/eduardojmesteves/">LinkedIn</a>
-          <a href="https://orcid.org/0000-0001-5458-4978">ORCID</a>
-          <a href="https://github.com/eduardojmesteves">GitHub</a>
-          <a href="https://docs.google.com/document/d/1WH_dGF10Fe43oAFE5WAyOrPFKEs3XoIiAyt_-5vST-E/edit?usp=sharing">CV</a>
-        </div>
       </div>
     </div>
   </div>
@@ -98,10 +101,12 @@
   <div class="wrap">
     <h2 class="sec-h">Experience</h2>
 
+    <div class="rows">
     <div class="row row--out">
       <div class="k"><span class="yr">2026 — present</span><span class="org">Merck KGaA</span><span class="loc">Remote, Portugal</span></div>
       <div class="v">
-        <p><strong>Data Analyst, UK Biobank Programme.</strong> Cohort feasibility, genomic QC and
+        <span class="role">Data Analyst, UK Biobank Programme</span>
+        <p>Cohort feasibility, genomic QC and
         association analysis in R for the Patient-Rated Real-World Evidence team.</p>
         <p class="xref"><a href="#current"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Full detail under What I'm working on</a></p>
       </div>
@@ -110,7 +115,7 @@
 
     <div class="row row--out">
       <div class="k"><span class="yr">Jan — Nov 2025</span><span class="org">ELIXIR Europe</span><span class="loc">Hinxton, UK</span></div>
-      <div class="v"><p><strong>Senior Science Officer.</strong></p>
+      <div class="v"><span class="role">Senior Science Officer</span>
         <ul>
           <li>Co-led operational support for the Compute and Data Platforms, aligning European
           life-science data infrastructures with FAIR practice across four EOSC-funded programmes
@@ -126,7 +131,7 @@
 
     <div class="row row--out">
       <div class="k"><span class="yr">2023 — 2024</span><span class="org">Prana-Tech, Ltd</span><span class="loc">United Kingdom</span></div>
-      <div class="v"><p><strong>Health Data Scientist &amp; Scientific Advisor.</strong></p>
+      <div class="v"><span class="role">Health Data Scientist &amp; Scientific Advisor</span>
         <ul>
           <li>Led the UK Biobank data access application end to end and co-authored the analytics
           roadmap with academic partners.</li>
@@ -140,7 +145,7 @@
 
     <div class="row row--out">
       <div class="k"><span class="yr">2021 — 2024</span><span class="org">PromptEquation, Lda</span><span class="loc">Remote</span></div>
-      <div class="v"><p><strong>Technical Project Manager, LIMS &amp; Clinical Systems.</strong></p>
+      <div class="v"><span class="role">Technical Project Manager, LIMS &amp; Clinical Systems</span>
         <ul>
           <li>Implemented LIMS and clinical information systems for research groups, clinics and
           laboratories — sample tracking, patient workflows and end-to-end audit trails within
@@ -153,7 +158,7 @@
 
     <div class="row row--out">
       <div class="k"><span class="yr">2015 — 2021</span><span class="org">Universidade Católica Portuguesa</span><span class="loc">Viseu, Portugal</span></div>
-      <div class="v"><p><strong>Research Associate in Health Sciences.</strong></p>
+      <div class="v"><span class="role">Research Associate in Health Sciences</span>
         <ul>
           <li>Co-led SARS-CoV-2 and Zika proteomics studies; contributions spanned study design,
           statistical analysis and methods development.</li>
@@ -166,6 +171,7 @@
         </ul>
       </div>
       <div class="out"><b>Outcome</b>€20 per sample instead of €80–90; 2,000+ individuals screened</div>
+    </div>
     </div>
   </div>
 </section>
