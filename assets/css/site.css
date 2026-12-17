@@ -11,7 +11,6 @@
   --signal-2:#FF2E6E;
   --signal-dim:#C9CBD2;
   --measure:66ch;
-  --hmeasure:31rem;   /* lede and chips share one edge */
   --gut:clamp(1.25rem,5vw,4rem);
   --max:1180px;
 }
@@ -131,9 +130,19 @@ h1 .q{color:var(--signal)}
 @media(max-width:860px){.hmeta{grid-template-columns:1fr;gap:1.3rem}}
 .hmeta .links{flex-direction:column;gap:.55rem;align-items:flex-start}
 @media(max-width:860px){.hmeta .links{flex-direction:row;gap:1.4rem}}
-.lede{font-size:1.1rem;color:var(--ink-2);max-width:var(--hmeasure);margin:0}
-.facts{display:flex;flex-wrap:wrap;gap:.45rem .5rem;margin:1.2rem 0 0;padding:0;list-style:none;max-width:var(--hmeasure)}
-.facts li{font-family:Archivo,sans-serif;font-size:.79rem;font-weight:500;color:var(--ink-2);border:1px solid var(--rule);border-radius:100px;padding:.3rem .72rem;background:var(--paper-2)}
+.lede{font-size:1.1rem;color:var(--ink-2);margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:.45rem .5rem;margin:1.2rem 0 0;padding:0;list-style:none}
+
+/* Above 1000px the chip row sets the measure. A one-column grid sized to
+   min-content takes the width of its widest unbreakable child — with the
+   chips on nowrap that is the full chip row, and the paragraph wraps to
+   match. No magic number: edit a chip and the paragraph follows. */
+@media(min-width:1000px){
+  .hcol{display:grid;grid-template-columns:min-content}
+  .hcol > *{width:100%}
+  .facts{flex-wrap:nowrap}
+}
+.facts li{font-family:Archivo,sans-serif;font-size:.79rem;font-weight:500;color:var(--ink-2);border:1px solid var(--rule);border-radius:100px;padding:.3rem .72rem;background:var(--paper-2);white-space:nowrap;flex:0 0 auto}
 .links{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:Archivo,sans-serif;font-size:.95rem;font-weight:600}
 
 /* the print — hero graphic */
